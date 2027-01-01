@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1E3A8A" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Lighthouse Rajawella" />
+  <title>Lighthouse Church — රජවැල්ල ශාඛාව</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Sinhala:wght@400;600;700;800&family=Noto+Sans+Tamil:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans Sinhala', 'Noto Sans Tamil', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .tab-active {
+      background-color: #1E3A8A;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(30, 58, 138, 0.25);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col pb-24">
+
+  <!-- Member Gate -->
+  <div id="member-gate" class="fixed inset-0 z-50 bg-[#1E3A8A] flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl space-y-4">
+      <div class="text-center">
+        <div class="w-16 h-16 mx-auto mb-2 rounded-2xl bg-[#1E3A8A] text-amber-300 flex items-center justify-center text-3xl shadow-lg border-2 border-amber-400">
+          ⛪
+        </div>
+        <h1 class="text-lg font-extrabold text-slate-900">Lighthouse Church</h1>
+        <p class="text-xs font-bold text-amber-700">රජවැල්ල ශාඛාව (Rajawella Branch)</p>
+        <p class="text-xs text-slate-500 mt-1">සාමාජිකයින්ට පමණයි. Member Code එක ඇතුළත් කරන්න.</p>
+      </div>
+      <input id="member-code-input" type="password" placeholder="Member Code (RAJ2026)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-blue-700" />
+      <p id="member-error" class="hidden text-xs font-bold text-rose-600">වැරදි Member Code එකක්! (Default: RAJ2026)</p>
+      <button onclick="unlockMembers()" class="w-full py-2.5 rounded-xl bg-[#1E3A8A] text-white text-sm font-extrabold shadow hover:bg-blue-800">ඇතුළු වන්න</button>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-[#1E3A8A] text-white shadow-lg border-b-4 border-amber-400">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-11 h-11 rounded-2xl bg-white text-[#1E3A8A] flex items-center justify-center font-extrabold text-xl shadow shrink-0 border-2 border-amber-300">
+          ⛪
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-extrabold leading-tight truncate">Lighthouse Church</h1>
+          <p id="header-subtitle" class="text-xs text-amber-300 font-semibold truncate">රජවැල්ල ශාඛාව (Rajawella Branch)</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <div class="inline-flex rounded-lg bg-blue-950/70 p-0.5 border border-blue-700 text-[11px] font-bold">
+          <button onclick="setLang('si')" id="lang-si" class="px-2 py-1 rounded-md bg-amber-400 text-slate-900">සිං</button>
+          <button onclick="setLang('en')" id="lang-en" class="px-2 py-1 rounded-md text-blue-100">EN</button>
+          <button onclick="setLang('ta')" id="lang-ta" class="px-2 py-1 rounded-md text-blue-100">த</button>
+        </div>
+        <button onclick="handleAdminBtn()" id="admin-btn" class="relative px-2.5 py-1.5 rounded-lg bg-amber-400 text-slate-900 font-extrabold text-xs shadow hover:bg-amber-300">
+          🔒 Admin
+          <span id="admin-notif-badge" class="hidden -top-1.5 -right-1.5 absolute px-1.5 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-extrabold">0</span>
+        </button>
+        <button onclick="lockMembers()" class="px-2.5 py-1.5 rounded-lg bg-blue-950 text-white text-xs font-bold">Lock</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-3xl w-full mx-auto px-4 py-4 flex-1 space-y-4">
+
+    <!-- Daily Bible Word -->
+    <section class="bg-gradient-to-r from-[#1E3A8A] to-blue-800 text-white rounded-2xl p-4 shadow-md border-l-4 border-amber-400 space-y-2">
+      <div class="flex items-center justify-between text-[11px] font-bold text-amber-300">
+        <span>📖 දිනපතා බයිබල් පදය (Daily Word)</span>
+        <span id="daily-date-label"></span>
+      </div>
+      <p id="daily-verse-si" class="text-sm font-bold leading-relaxed"></p>
+      <p id="daily-verse-ta" class="text-xs text-blue-100 leading-relaxed"></p>
+      <div class="flex items-center justify-between pt-1">
+        <span id="daily-verse-ref" class="text-[11px] font-extrabold text-amber-300"></span>
+        <button onclick="openDailyOverride()" class="admin-only hidden text-[11px] underline text-amber-200">✏️ අද පදය වෙනස් කරන්න</button>
+      </div>
+    </section>
+
+    <!-- Branch Info + QR Card -->
+    <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="space-y-1.5">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">★ රජවැල්ල ශාඛාව</span>
+          <span id="admin-status-pill" class="hidden text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">✓ Admin Active</span>
+        </div>
+        <h2 id="branch-title" class="text-xl font-extrabold text-slate-900">ලයිට්හවුස් දේවස්ථානය — රජවැල්ල</h2>
+        <p id="branch-address" class="text-sm text-slate-600">📍 රජවැල්ල, මහනුවර</p>
+        <p id="branch-pastor" class="text-xs font-semibold text-slate-500">දේවගැති: Rev. Pastor</p>
+        <div class="flex flex-wrap gap-2 pt-2">
+          <a id="btn-call" href="tel:+94765558899" class="px-4 py-2 rounded-xl bg-[#1E3A8A] text-white text-xs font-bold">📞 අමතන්න</a>
+          <a id="btn-map" href="https://maps.google.com/?q=Rajawella,Sri+Lanka" target="_blank" rel="noopener" class="px-4 py-2 rounded-xl bg-amber-400 text-slate-900 text-xs font-bold">📍 Map</a>
+          <button onclick="openEditInfoModal()" class="admin-only hidden px-4 py-2 rounded-xl bg-slate-800 text-white text-xs font-bold">✏️ Edit</button>
+        </div>
+      </div>
+
+      <!-- Mini QR Code -->
+      <div class="flex flex-col items-center justify-center p-3 rounded-2xl bg-slate-50 border border-slate-200 shrink-0">
+        <div id="qrcode-box" class="bg-white p-1.5 rounded-xl border"></div>
+        <span class="text-[10px] font-extrabold text-slate-600 mt-1.5">Scan to Open App</span>
+      </div>
+    </section>
+
+    <!-- Admin Toolbar -->
+    <section id="admin-toolbar" class="hidden bg-amber-50 border border-amber-300 rounded-2xl p-3 space-y-2.5">
+      <div class="flex items-center justify-between">
+        <div class="text-xs font-extrabold text-amber-900">⚙️ Admin Codes & Alert Webhook</div>
+        <button onclick="logoutAdmin()" class="px-3 py-1 rounded-lg bg-rose-600 text-white text-xs font-bold">Logout</button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <input id="new-member-code" type="text" placeholder="අලුත් Member Code" class="px-3 py-2 rounded-xl border text-xs font-bold bg-white" />
+        <input id="new-admin-pin" type="password" placeholder="අලුත් Admin PIN" class="px-3 py-2 rounded-xl border text-xs font-bold bg-white" />
+        <input id="webhook-url" type="url" placeholder="Optional Alert Webhook URL" class="px-3 py-2 rounded-xl border text-xs bg-white" />
+      </div>
+      <button onclick="saveAdminSettings()" class="px-3 py-1.5 rounded-lg bg-[#1E3A8A] text-white text-xs font-bold">Save Settings</button>
+    </section>
+
+    <!-- Tabs -->
+    <nav class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+      <button onclick="switchTab('services')" id="tab-services" class="tab-active shrink-0 px-4 py-2 rounded-xl text-xs font-bold bg-white border">⛪ මෙහෙයන්</button>
+      <button onclick="switchTab('bible')" id="tab-bible" class="shrink-0 px-4 py-2 rounded-xl text-xs font-bold bg-white border">📖 බයිබලය</button>
+      <button onclick="switchTab('photos')" id="tab-photos" class="shrink-0 px-4 py-2 rounded-xl text-xs font-bold bg-white border">🖼️ ඡායාරූප</button>
+      <button onclick="switchTab('voice')" id="tab-voice" class="shrink-0 px-4 py-2 rounded-xl text-xs font-bold bg-white border">🎙️ වොයිස්</button>
+      <button onclick="switchTab('notices')" id="tab-notices" class="shrink-0 px-4 py-2 rounded-xl text-xs font-bold bg-white border">📢 නිවේදන</button>
+      <button onclick="switchTab('messages')" id="tab-messages" class="shrink-0 px-4 py-2 rounded-xl text-xs font-bold bg-white border relative">
+        ✉️ පණිවිඩ
+        <span id="tab-msg-badge" class="hidden ml-1 px-1.5 py-0.2 rounded-full bg-rose-600 text-white text-[10px]">0</span>
+      </button>
+    </nav>
+
+    <!-- Services -->
+    <section id="panel-services" class="space-y-3">
+      <div class="flex justify-between items-center">
+        <h3 class="text-base font-extrabold">දේව මෙහෙයන් වේලාවන්</h3>
+        <button onclick="openModal('modal-add-service')" class="admin-only hidden px-3 py-1.5 rounded-xl bg-[#1E3A8A] text-white text-xs font-bold">+ Service</button>
+      </div>
+      <div id="list-services" class="space-y-3"></div>
+    </section>
+
+    <!-- Bible -->
+    <section id="panel-bible" class="hidden bg-white rounded-2xl p-4 border space-y-3">
+      <div class="flex items-center justify-between flex-wrap gap-2">
+        <h3 class="text-base font-extrabold">සිංහල + දෙමළ බයිබලය</h3>
+        <div class="flex gap-2">
+          <select id="bible-book" onchange="populateChapters()" class="px-3 py-2 rounded-xl border text-xs font-bold bg-slate-50"></select>
+          <select id="bible-chapter" onchange="renderBibleChapter()" class="px-3 py-2 rounded-xl border text-xs font-bold bg-slate-50"></select>
+        </div>
+      </div>
+      <div id="bible-verses" class="space-y-3"></div>
+    </section>
+
+    <!-- Photos -->
+    <section id="panel-photos" class="hidden space-y-3">
+      <div class="flex justify-between items-center">
+        <h3 class="text-base font-extrabold">ඡායාරූප ගැලරිය</h3>
+        <button onclick="openModal('modal-add-photo')" class="admin-only hidden px-3 py-1.5 rounded-xl bg-[#1E3A8A] text-white text-xs font-bold">+ Photo</button>
+      </div>
+      <div id="list-photos" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+    </section>
+
+    <!-- Voice -->
+    <section id="panel-voice" class="hidden space-y-3">
+      <div class="flex justify-between items-center">
+        <h3 class="text-base font-extrabold">වොයිස් පණිවිඩ</h3>
+        <button onclick="openModal('modal-add-voice')" class="admin-only hidden px-3 py-1.5 rounded-xl bg-[#1E3A8A] text-white text-xs font-bold">+ Voice</button>
+      </div>
+      <div id="list-voice" class="space-y-3"></div>
+    </section>
+
+    <!-- Notices -->
+    <section id="panel-notices" class="hidden space-y-3">
+      <div class="flex justify-between items-center">
+        <h3 class="text-base font-extrabold">නිවේදන</h3>
+        <button onclick="openModal('modal-add-notice')" class="admin-only hidden px-3 py-1.5 rounded-xl bg-[#1E3A8A] text-white text-xs font-bold">+ Notice</button>
+      </div>
+      <div id="list-notices" class="space-y-3"></div>
+    </section>
+
+    <!-- Member Messages -> Admin Notification -->
+    <section id="panel-messages" class="hidden space-y-3">
+      <div class="bg-white rounded-2xl p-4 border space-y-3">
+        <h3 class="text-base font-extrabold">✉️ Admin වෙත පණිවිඩයක් යවන්න</h3>
+        <p class="text-xs text-slate-500">යාච්ඤා ඉල්ලීමක් හෝ පණිවිඩයක් ටයිප් කර යවන්න. Admin ට notification එකක් පෙන්වයි.</p>
+        <input id="msg-sender" type="text" placeholder="නම / Member ID (optional)" class="w-full px-3 py-2 rounded-xl border text-sm" />
+        <textarea id="msg-text" rows="3" placeholder="පණිවිඩය මෙහි ලියන්න..." class="w-full px-3 py-2 rounded-xl border text-sm"></textarea>
+        <button onclick="sendMemberMessage()" class="px-4 py-2 rounded-xl bg-[#1E3A8A] text-white text-xs font-extrabold">යවන්න (Notify Admin)</button>
+        <p id="msg-sent-note" class="hidden text-xs font-bold text-emerald-700">✓ පණිවිඩය Admin වෙත යැවුණා!</p>
+      </div>
+
+      <div class="admin-only hidden bg-white rounded-2xl p-4 border space-y-3">
+        <div class="flex items-center justify-between">
+          <h4 class="text-sm font-extrabold text-slate-900">🔔 Admin Inbox</h4>
+          <button onclick="markMessagesRead()" class="text-xs font-bold text-[#1E3A8A] underline">Mark all read</button>
+        </div>
+        <div id="list-messages" class="space-y-2"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Admin PIN Modal -->
+  <div id="modal-pin" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-xs p-5 space-y-3">
+      <h3 class="text-base font-extrabold">🔐 Admin PIN</h3>
+      <input id="input-pin" type="password" placeholder="Admin PIN (1234)" class="w-full px-3 py-2.5 rounded-xl border text-sm font-bold" />
+      <p id="pin-error" class="hidden text-xs font-bold text-rose-600">වැරදි PIN එකක්!</p>
+      <div class="flex gap-2 justify-end">
+        <button onclick="closeModal('modal-pin')" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Cancel</button>
+        <button onclick="submitPinLogin()" class="px-4 py-2 rounded-xl bg-[#1E3A8A] text-white text-xs font-bold">Login</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Info Modal -->
+  <div id="modal-edit-info" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-sm p-5 space-y-2.5">
+      <h3 class="text-base font-extrabold">✏️ ශාඛාවේ විස්තර</h3>
+      <input id="edit-title" type="text" class="w-full px-3 py-2 rounded-xl border text-sm" />
+      <input id="edit-address" type="text" class="w-full px-3 py-2 rounded-xl border text-sm" />
+      <input id="edit-pastor" type="text" class="w-full px-3 py-2 rounded-xl border text-sm" />
+      <input id="edit-phone" type="text" class="w-full px-3 py-2 rounded-xl border text-sm" />
+      <input id="edit-map" type="text" class="w-full px-3 py-2 rounded-xl border text-sm" />
+      <div class="flex gap-2 justify-end">
+        <button onclick="closeModal('modal-edit-info')" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Cancel</button>
+        <button onclick="saveBranchInfo()" class="px-4 py-2 rounded-xl bg-[#1E3A8A] text-white text-xs font-bold">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Service / Photo / Voice / Notice Modals -->
+  <div id="modal-add-service" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-sm p-5 space-y-2.5">
+      <h3 class="text-base font-extrabold">+ Service</h3>
+      <input id="srv-day" type="text" placeholder="දිනය" class="w-full px-3 py-2 rounded-xl border text-sm" />
+      <input id="srv-time" type="text" placeholder="වේලාව" class="w-full px-3 py-2 rounded-xl border text-sm" />
+      <input id="srv-title" type="text" placeholder="නම" class="w-full px-3 py-2 rounded-xl border text-sm" />
+      <input id="srv-note" type="text" placeholder="විස්තරය" class="w-full px-3 py-2 rounded-xl border text-sm" />
+      <div class="flex gap-2 justify-end">
+        <button onclick="closeModal('modal-add-service')" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Cancel</button>
+        <button onclick="addService()" class="px-4 py-2 rounded-xl bg-[#1E3A8A] text-white text-xs font-bold">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-add-photo" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-sm p-5 space-y-2.5">
+      <h3 class="text-base font-extrabold">+ Photo</h3>
+      <input id="photo-caption" type="text" placeholder="Caption" class="w-full px-3 py-2 rounded-xl border text-sm" />
+      <input id="photo-file" type="file" accept="image/*" class="w-full text-xs" />
+      <div class="flex gap-2 justify-end">
+        <button onclick="closeModal('modal-add-photo')" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Cancel</button>
+        <button onclick="addPhoto()" class="px-4 py-2 rounded-xl bg-[#1E3A8A] text-white text-xs font-bold">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-add-voice" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-sm p-5 space-y-2.5">
+      <h3 class="text-base font-extrabold">+ Voice</h3>
+      <input id="voice-title" type="text" placeholder="Title" class="w-full px-3 py-2 rounded-xl border text-sm" />
+      <input id="voice-url" type="url" placeholder="Audio URL (https://...mp3)" class="w-full px-3 py-2 rounded-xl border text-sm" />
+      <input id="voice-file" type="file" accept="audio/*" class="w-full text-xs" />
+      <div class="flex gap-2 justify-end">
+        <button onclick="closeModal('modal-add-voice')" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Cancel</button>
+        <button onclick="addVoice()" class="px-4 py-2 rounded-xl bg-[#1E3A8A] text-white text-xs font-bold">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-add-notice" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-sm p-5 space-y-2.5">
+      <h3 class="text-base font-extrabold">+ Notice</h3>
+      <input id="notice-title" type="text" placeholder="Title" class="w-full px-3 py-2 rounded-xl border text-sm" />
+      <textarea id="notice-body" rows="3" placeholder="Details" class="w-full px-3 py-2 rounded-xl border text-sm"></textarea>
+      <div class="flex gap-2 justify-end">
+        <button onclick="closeModal('modal-add-notice')" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Cancel</button>
+        <button onclick="addNotice()" class="px-4 py-2 rounded-xl bg-[#1E3A8A] text-white text-xs font-bold">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'lighthouse_rajawella_v3_state';
+    const M_CODE_KEY = 'lighthouse_rajawella_v3_member_code';
+    const A_PIN_KEY = 'lighthouse_rajawella_v3_admin_pin';
+    const WEBHOOK_KEY = 'lighthouse_rajawella_v3_webhook';
+
+    const DEFAULT_MEMBER_CODE = 'RAJ2026';
+    const DEFAULT_ADMIN_PIN = '1234';
+
+    const defaultState = {
+      info: {
+        title: 'ලයිට්හවුස් දේවස්ථානය — රජවැල්ල',
+        address: 'රජවැල්ල, මහනුවර',
+        pastor: 'Rev. Pastor',
+        phone: '+94765558899',
+        map: 'https://maps.google.com/?q=Rajawella,Sri+Lanka'
+      },
+      services: [{ id: 1, day: 'ඉරිදා / Sunday', time: '8:30 AM - 10:30 AM', title: 'ප්‍රධාන උදෑසන දේව මෙහෙය', note: 'සිංහල / தமிழ் / English' }],
+      photos: [],
+      voices: [],
+      notices: [{ id: 1, title: 'සාදරයෙන් පිළිගනිමු!', body: 'රජවැල්ල ශාඛාවේ නව app එකට ඔබව සාදරයෙන් පිළිගනිමු.' }],
+      messages: []
+    };
+
+    const DAILY_VERSES = [
+      { ref: 'ගීතාවලිය 23:1 | சங்கீதம் 23:1', si: 'ස්වාමීන්වහන්සේ මාගේ එඬේරාය; මට කිසිවකින් අඩුවක් නොවන්නේය.', ta: 'கர்த்தர் என் மேய்ப்பராயிருக்கிறார்; நான் தாழ்ச்சியடையேன்.' },
+      { ref: 'පිලිප්පි 4:13 | பிலிப்பியர் 4:13', si: 'මට බලය දෙන තැනැත්තාණන් කරණකොටගෙන සියල්ල කරන්ට මට පුළුවන.', ta: 'என்னைப் பெலப்படுத்துகிற கிறிஸ்துவினாலே எல்லாவற்றையுஞ்செய்ய எனக்குப் பெலனுண்டு.' }
+    ];
+
+    const BIBLE_BOOKS = [
+      { book: 'ගීතාවලිය / சங்கீதம்', chapters: { 23: [{ v: 1, si: 'ස්වාමීන්වහන්සේ මාගේ එඬේරාය; මට කිසිවකින් අඩුවක් නොවන්නේය.', ta: 'கர்த்தர் என் மேய்ப்பராயிருக்கிறார்; நான் தாழ்ச்சியடையேன்.' }] } },
+      { book: 'යොහන් / யோவான்', chapters: { 3: [{ v: 16, si: 'දෙවියන්වහන්සේ ලෝකයට මොන තරම් ප්‍රේම කළේද කිවහොත්...', ta: 'தேவன், தம்முடைய ஒரேபேறான குமாரனை விசுவாசிக்கிறவன் எவனோ...' }] } }
+    ];
+
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || defaultState;
+    let isAdmin = false;
+
+    const getMemberCode = () => localStorage.getItem(M_CODE_KEY) || DEFAULT_MEMBER_CODE;
+    const getAdminPin = () => localStorage.getItem(A_PIN_KEY) || DEFAULT_ADMIN_PIN;
+
+    function initQR() {
+      const box = document.getElementById('qrcode-box');
+      if (!box || typeof QRCode === 'undefined') return;
+      box.innerHTML = '';
+      const targetUrl = window.location.href.split('?')[0];
+      new QRCode(box, { text: targetUrl, width: 92, height: 92 });
+    }
+
+    function setLang(lang) {
+      ['si', 'en', 'ta'].forEach(l => {
+        document.getElementById('lang-' + l).className = l === lang ? 'px-2 py-1 rounded-md bg-amber-400 text-slate-900' : 'px-2 py-1 rounded-md text-blue-100';
+      });
+      const sub = { si: 'රජවැල්ල ශාඛාව (Rajawella Branch)', en: 'Rajawella Branch', ta: 'ராஜவெல்ல கிளை' }[lang];
+      document.getElementById('header-subtitle').textContent = sub;
+    }
+
+    function unlockMembers() {
+      if (document.getElementById('member-code-input').value.trim() === getMemberCode()) {
+        sessionStorage.setItem('raj_v3_unlocked', '1');
+        document.getElementById('member-gate').classList.add('hidden');
+        renderAll();
+      } else {
+        document.getElementById('member-error').classList.remove('hidden');
+      }
+    }
+
+    function lockMembers() {
+      sessionStorage.removeItem('raj_v3_unlocked');
+      isAdmin = false;
+      updateAdminUI();
+      document.getElementById('member-code-input').value = '';
+      document.getElementById('member-gate').classList.remove('hidden');
+    }
+
+    function handleAdminBtn() {
+      if (isAdmin) { logoutAdmin(); return; }
+      document.getElementById('input-pin').value = '';
+      document.getElementById('pin-error').classList.add('hidden');
+      openModal('modal-pin');
+    }
+
+    function submitPinLogin() {
+      if (document.getElementById('input-pin').value.trim() === getAdminPin()) {
+        isAdmin = true;
+        closeModal('modal-pin');
+        updateAdminUI();
+      } else {
+        document.getElementById('pin-error').classList.remove('hidden');
+      }
+    }
+
+    function logoutAdmin() { isAdmin = false; updateAdminUI(); }
+
+    function saveAdminSettings() {
+      const mc = document.getElementById('new-member-code').value.trim();
+      const ap = document.getElementById('new-admin-pin').value.trim();
+      const wh = document.getElementById('webhook-url').value.trim();
+      if (mc) localStorage.setItem(M_CODE_KEY, mc);
+      if (ap) localStorage.setItem(A_PIN_KEY, ap);
+      localStorage.setItem(WEBHOOK_KEY, wh);
+      alert('Settings save වුණා!');
+    }
+
+    function updateAdminUI() {
+      document.getElementById('admin-toolbar').classList.toggle('hidden', !isAdmin);
+      document.getElementById('admin-status-pill').classList.toggle('hidden', !isAdmin);
+      document.getElementById('admin-btn').textContent = isAdmin ? '🔓 Logout' : '🔒 Admin';
+      document.querySelectorAll('.admin-only').forEach(el => el.classList.toggle('hidden', !isAdmin));
+      renderAll();
+    }
+
+    function switchTab(t) {
+      ['services', 'bible', 'photos', 'voice', 'notices', 'messages'].forEach(x => {
+        document.getElementById('panel-' + x).classList.toggle('hidden', x !== t);
+        document.getElementById('tab-' + x).classList.toggle('tab-active', x === t);
+      });
+    }
+
+    const openModal = id => document.getElementById(id).classList.remove('hidden');
+    const closeModal = id => document.getElementById(id).classList.add('hidden');
+    const saveState = () => { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); renderAll(); };
+
+    function openEditInfoModal() {
+      document.getElementById('edit-title').value = state.info.title;
+      document.getElementById('edit-address').value = state.info.address;
+      document.getElementById('edit-pastor').value = state.info.pastor;
+      document.getElementById('edit-phone').value = state.info.phone;
+      document.getElementById('edit-map').value = state.info.map;
+      openModal('modal-edit-info');
+    }
+
+    function saveBranchInfo() {
+      state.info.title = document.getElementById('edit-title').value || state.info.title;
+      state.info.address = document.getElementById('edit-address').value || state.info.address;
+      state.info.pastor = document.getElementById('edit-pastor').value || state.info.pastor;
+      state.info.phone = document.getElementById('edit-phone').value || state.info.phone;
+      state.info.map = document.getElementById('edit-map').value || state.info.map;
+      closeModal('modal-edit-info');
+      saveState();
+    }
+
+    function sendMemberMessage() {
+      const text = document.getElementById('msg-text').value.trim();
+      const sender = document.getElementById('msg-sender').value.trim() || 'Member';
+      if (!text) return;
+      const item = { id: Date.now(), sender, text, time: new Date().toLocaleString(), read: false };
+      state.messages.unshift(item);
+      document.getElementById('msg-text').value = '';
+      document.getElementById('msg-sent-note').classList.remove('hidden');
+      saveState();
+
+      // Optional browser notification if permitted
+      if ('Notification' in window && Notification.permission === 'granted') {
+        new Notification('Rajawella Admin Alert', { body: `${sender}: ${text}` });
+      }
+      // Optional external webhook (Formspree / Discord / Slack / Make)
+      const wh = localStorage.getItem(WEBHOOK_KEY);
+      if (wh) {
+        fetch(wh, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(item) }).catch(() => {});
+      }
+    }
+
+    function markMessagesRead() {
+      state.messages.forEach(m => m.read = true);
+      saveState();
+    }
+
+    function renderDailyWord() {
+      const today = new Date().toISOString().slice(0, 10);
+      document.getElementById('daily-date-label').textContent = today;
+      const custom = JSON.parse(localStorage.getItem('raj_v3_daily_' + today) || 'null');
+      const item = custom || DAILY_VERSES[new Date().getDate() % DAILY_VERSES.length];
+      document.getElementById('daily-verse-si').textContent = item.si;
+      document.getElementById('daily-verse-ta').textContent = item.ta;
+      document.getElementById('daily-verse-ref').textContent = item.ref;
+    }
+
+    function openDailyOverride() {
+      if (!isAdmin) return;
+      const today = new Date().toISOString().slice(0, 10);
+      const si = prompt('සිංහල පදය:', '');
+      if (!si) return;
+      const ta = prompt('දෙමළ පදය:', '');
+      const ref = prompt('Reference:', '');
+      localStorage.setItem('raj_v3_daily_' + today, JSON.stringify({ si, ta: ta || '', ref: ref || today }));
+      renderDailyWord();
+    }
+
+    function initBible() {
+      const bookSel = document.getElementById('bible-book');
+      bookSel.innerHTML = BIBLE_BOOKS.map((b, i) => `<option value="${i}">${b.book}</option>`).join('');
+      populateChapters();
+    }
+
+    function populateChapters() {
+      const bi = Number(document.getElementById('bible-book').value || 0);
+      const chapSel = document.getElementById('bible-chapter');
+      const chaps = Object.keys(BIBLE_BOOKS[bi]?.chapters || {});
+      chapSel.innerHTML = chaps.map(c => `<option value="${c}">Chapter ${c}</option>`).join('');
+      renderBibleChapter();
+    }
+
+    function renderBibleChapter() {
+      const bi = Number(document.getElementById('bible-book').value || 0);
+      const ch = document.getElementById('bible-chapter').value;
+      const verses = (BIBLE_BOOKS[bi]?.chapters?.[ch]) || [];
+      document.getElementById('bible-verses').innerHTML = verses.map(x => `
+        <div class="p-3 rounded-xl bg-slate-50 border space-y-1">
+          <div class="text-[11px] font-extrabold text-[#1E3A8A]">${ch}:${x.v}</div>
+          <div class="text-sm font-semibold">${x.si}</div>
+          <div class="text-xs text-slate-600">${x.ta}</div>
+        </div>
+      `).join('');
+    }
+
+    function addService() {
+      const title = document.getElementById('srv-title').value.trim();
+      if (!title) return;
+      state.services.push({ id: Date.now(), day: document.getElementById('srv-day').value.trim(), time: document.getElementById('srv-time').value.trim(), title, note: document.getElementById('srv-note').value.trim() });
+      closeModal('modal-add-service'); saveState();
+    }
+
+    function addPhoto() {
+      const caption = document.getElementById('photo-caption').value.trim();
+      const file = document.getElementById('photo-file').files[0];
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = e => { state.photos.unshift({ id: Date.now(), caption, src: e.target.result }); closeModal('modal-add-photo'); saveState(); };
+      r.readAsDataURL(file);
+    }
+
+    function addVoice() {
+      const title = document.getElementById('voice-title').value.trim();
+      const url = document.getElementById('voice-url').value.trim();
+      const file = document.getElementById('voice-file').files[0];
+      if (!title) return;
+      if (file) {
+        const r = new FileReader();
+        r.onload = e => { state.voices.unshift({ id: Date.now(), title, src: e.target.result }); closeModal('modal-add-voice'); saveState(); };
+        r.readAsDataURL(file);
+      } else if (url) {
+        state.voices.unshift({ id: Date.now(), title, src: url }); closeModal('modal-add-voice'); saveState();
+      }
+    }
+
+    function addNotice() {
+      const title = document.getElementById('notice-title').value.trim();
+      const body = document.getElementById('notice-body').value.trim();
+      if (!title && !body) return;
+      state.notices.unshift({ id: Date.now(), title, body }); closeModal('modal-add-notice'); saveState();
+    }
+
+    function del(type, id) {
+      if (!isAdmin) return;
+      state[type] = state[type].filter(i => i.id !== id);
+      saveState();
+    }
+
+    function renderAll() {
+      document.getElementById('branch-title').textContent = state.info.title;
+      document.getElementById('branch-address').textContent = '📍 ' + state.info.address;
+      document.getElementById('branch-pastor').textContent = 'දේවගැති: ' + state.info.pastor;
+      document.getElementById('btn-call').href = 'tel:' + state.info.phone;
+      document.getElementById('btn-map').href = state.info.map;
+      renderDailyWord();
+
+      const unread = (state.messages || []).filter(m => !m.read).length;
+      const badge = document.getElementById('admin-notif-badge');
+      const tabBadge = document.getElementById('tab-msg-badge');
+      badge.textContent = unread;
+      tabBadge.textContent = unread;
+      badge.classList.toggle('hidden', unread === 0);
+      tabBadge.classList.toggle('hidden', unread === 0);
+
+      document.getElementById('list-services').innerHTML = state.services.map(s => `
+        <div class="bg-white rounded-2xl p-4 border flex justify-between gap-2">
+          <div><div class="text-xs font-bold text-amber-700">${s.day || ''} • ${s.time || ''}</div><div class="font-extrabold">${s.title}</div><div class="text-xs text-slate-500">${s.note || ''}</div></div>
+          ${isAdmin ? `<button onclick="del('services',${s.id})" class="text-rose-600 text-xs font-bold">🗑️</button>` : ''}
+        </div>
+      `).join('');
+
+      document.getElementById('list-photos').innerHTML = state.photos.map(p => `
+        <div class="bg-white rounded-2xl overflow-hidden border">
+          <img src="${p.src}" class="w-full h-44 object-cover" />
+          <div class="p-3 flex justify-between text-xs"><span>${p.caption || ''}</span>${isAdmin ? `<button onclick="del('photos',${p.id})" class="text-rose-600 font-bold">🗑️</button>` : ''}</div>
+        </div>
+      `).join('') || '<p class="text-xs text-slate-400">ඡායාරූප නැත.</p>';
+
+      document.getElementById('list-voice').innerHTML = state.voices.map(v => `
+        <div class="bg-white rounded-2xl p-4 border space-y-2">
+          <div class="flex justify-between text-xs font-bold"><span>${v.title}</span>${isAdmin ? `<button onclick="del('voices',${v.id})" class="text-rose-600">🗑️</button>` : ''}</div>
+          <audio controls class="w-full h-10" src="${v.src}"></audio>
+        </div>
+      `).join('') || '<p class="text-xs text-slate-400">වොයිස් නැත.</p>';
+
+      document.getElementById('list-notices').innerHTML = state.notices.map(n => `
+        <div class="bg-white rounded-2xl p-4 border flex justify-between gap-2">
+          <div><div class="text-sm font-bold">${n.title}</div><div class="text-xs text-slate-600 mt-1">${n.body}</div></div>
+          ${isAdmin ? `<button onclick="del('notices',${n.id})" class="text-rose-600 text-xs font-bold">🗑️</button>` : ''}
+        </div>
+      `).join('') || '<p class="text-xs text-slate-400">නිවේදන නැත.</p>';
+
+      document.getElementById('list-messages').innerHTML = (state.messages || []).map(m => `
+        <div class="p-3 rounded-xl border ${m.read ? 'bg-slate-50' : 'bg-amber-50 border-amber-300'}">
+          <div class="flex justify-between text-[11px] font-bold"><span>${m.sender}</span><span class="text-slate-400">${m.time}</span></div>
+          <p class="text-xs text-slate-800 mt-1">${m.text}</p>
+        </div>
+      `).join('') || '<p class="text-xs text-slate-400">පණිවිඩ නැත.</p>';
+    }
+
+    initBible();
+    initQR();
+    if (sessionStorage.getItem('raj_v3_unlocked') === '1') {
+      document.getElementById('member-gate').classList.add('hidden');
+      renderAll();
+    } else {
+      renderDailyWord();
+    }
+  </script>
+</body>
+</html>
